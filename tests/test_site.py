@@ -89,6 +89,15 @@ class SiteTests(unittest.TestCase):
         self.assertIsNotNone(art, 'Default theme needs its own illustration')
         self.assertTrue(art and art.get('alt'))
 
+    def test_cover_links_use_svg_not_emoji_candidates(self):
+        html = (SITE / 'index.html').read_text()
+        links = html.split('<div class="entry-links">', 1)[1].split('</div>', 1)[0]
+        self.assertNotIn('↘', links)
+        self.assertEqual(links.count('<svg'), 2)
+        self.assertEqual(links.count('aria-hidden="true"'), 2)
+        self.assertIn('href="#poems"', links)
+        self.assertIn('href="#audio"', links)
+
 
 if __name__ == '__main__':
     unittest.main()

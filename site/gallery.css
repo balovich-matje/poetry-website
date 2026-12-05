@@ -32,7 +32,9 @@
   color:#fff9f0; background:none;
 }
 [data-theme="tamayo"] .solid::before { content:''; position:absolute; z-index:-1; inset:0; background:url('assets/ink-mark.svg') center / 100% 100% no-repeat; }
-[data-theme="tamayo"] .read-arrow { font-size:0; width:19px; height:15px; background:currentColor; clip-path:var(--wing); transform:rotate(14deg); }
+[data-theme="tamayo"] .cover-icon--read { width:19px; height:19px; transform:rotate(14deg); }
+[data-theme="tamayo"] .cover-diagonal { display:none; }
+[data-theme="tamayo"] .cover-wing { display:inline; }
 [data-theme="tamayo"] .plate--pigments { background:var(--clay); padding:clamp(.65rem,1.8vw,1.7rem); display:flex; flex-direction:column; }
 [data-theme="tamayo"] .plate img { flex:1; min-height:0; object-fit:cover; }
 [data-theme="tamayo"] .plate figcaption { color:#fff8e9; border:0; padding-bottom:0; }
