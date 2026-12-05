@@ -13,7 +13,14 @@ if ((!isPrivate && host !== '127.0.0.1') || !/^\d+$/.test(port) || Number(port) 
 const names = [
   ['/index.html', 'text/html; charset=utf-8'],
   ['/styles.css', 'text/css; charset=utf-8'],
+  ['/gallery.css', 'text/css; charset=utf-8'],
   ['/demo.js', 'text/javascript; charset=utf-8'],
+  ['/classic/index.html', 'text/html; charset=utf-8'],
+  ['/classic/styles.css', 'text/css; charset=utf-8'],
+  ['/classic/demo.js', 'text/javascript; charset=utf-8'],
+  ['/assets/ink-mark.svg', 'image/svg+xml'],
+  ['/assets/Oswald.ttf', 'font/ttf'],
+  ['/assets/Oswald-OFL.txt', 'text/plain; charset=utf-8'],
   ['/assets/shore.svg', 'image/svg+xml'],
   ['/assets/pigments.svg', 'image/svg+xml'],
   ['/assets/bereg.mp3', 'audio/mpeg'],
@@ -23,6 +30,7 @@ const assets = new Map(await Promise.all(names.map(async ([path, mime]) =>
   [path, {mime, data: await readFile(new URL(`./site${path}`, import.meta.url))}]
 )));
 assets.set('/', assets.get('/index.html'));
+assets.set('/classic/', assets.get('/classic/index.html'));
 
 function byteRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header);
@@ -40,7 +48,9 @@ const server = createServer((req, res) => {
     res.writeHead(405, {Allow: 'GET, HEAD'}).end();
     return;
   }
-  const asset = assets.get(req.url?.split('?')[0]);
+  const path = req.url?.split('?')[0];
+  if (path === '/classic') { res.writeHead(308, {Location: '/classic/'}).end(); return; }
+  const asset = assets.get(path);
   if (!asset) { res.writeHead(404).end(); return; }
   const {mime, data} = asset;
   res.setHeader('Content-Type', mime);

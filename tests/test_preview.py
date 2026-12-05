@@ -47,6 +47,18 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 416)
         error.exception.close()
 
+    def test_classic_snapshot_and_gallery_assets_are_served(self):
+        with self.get('/classic/') as response:
+            html = response.read().decode()
+            self.assertIn('data-theme="tamayo"', html)
+            self.assertNotIn('gallery.css', html)
+        with self.get('/classic/styles.css') as response:
+            self.assertEqual(response.status, 200)
+        for path, mime in (('/gallery.css', 'text/css'), ('/assets/ink-mark.svg', 'image/svg+xml')):
+            with self.get(path) as response:
+                self.assertEqual(response.headers.get_content_type(), mime)
+                self.assertTrue(response.read())
+
     def test_serves_demo_not_repository(self):
         with self.get('/', method='HEAD') as response:
             self.assertEqual(response.status, 200)

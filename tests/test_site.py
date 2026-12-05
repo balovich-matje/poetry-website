@@ -35,7 +35,8 @@ class SiteTests(unittest.TestCase):
                 if value.startswith('#'):
                     self.assertIn(value[1:], ids)
                 elif value and ':' not in value:
-                    self.assertTrue((SITE / value).is_file(), value)
+                    resource = SITE / value
+                    self.assertTrue(resource.is_file() or (value.endswith('/') and (resource / 'index.html').is_file()), value)
 
     def test_bilingual_reading_and_demo_recordings(self):
         tags = self.page()
@@ -54,6 +55,13 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(themes, {'tamayo', 'book', 'archive', 'night'})
         self.assertEqual(set(re.findall(r'data-theme="(\w+)"', css)), themes)
         self.assertTrue(any(tag == 'label' and attrs.get('for') == 'theme' for tag, attrs in tags))
+
+    def test_gallery_layers_keep_reading_and_classic_discoverable(self):
+        tags = self.page()
+        self.assertTrue(any(tag == 'a' and attrs.get('class') == 'solid' and attrs.get('href') == '#poems' for tag, attrs in tags))
+        self.assertTrue(any(tag == 'a' and attrs.get('href') == 'classic/' for tag, attrs in tags))
+        self.assertTrue(any(tag == 'link' and attrs.get('href') == 'gallery.css' for tag, attrs in tags))
+        self.assertTrue((SITE / 'classic' / 'index.html').is_file())
 
     def test_tamayo_is_the_default_with_original_art(self):
         tags = self.page()
