@@ -63,6 +63,24 @@ class SiteTests(unittest.TestCase):
         self.assertTrue(any(tag == 'link' and attrs.get('href') == 'gallery.css' for tag, attrs in tags))
         self.assertFalse((SITE / 'classic' / 'index.html').exists())
 
+    def test_poetry_catalog_lists_ten_collapsed_publications(self):
+        tags = self.page()
+        start = next(i for i, (_, attrs) in enumerate(tags) if attrs.get('id') == 'poems')
+        end = next(i for i, (_, attrs) in enumerate(tags) if attrs.get('id') == 'translations')
+        poems = tags[start:end]
+        entries = [attrs for tag, attrs in poems if tag == 'details']
+        self.assertEqual(len(entries), 10)
+        self.assertEqual(len({attrs.get('id') for attrs in entries if attrs.get('id')}), 10)
+        self.assertTrue(all('open' not in attrs for attrs in entries))
+        self.assertEqual(sum(tag == 'summary' for tag, _ in poems), 10)
+        self.assertEqual(sum(tag == 'p' and attrs.get('class') == 'verse' for tag, attrs in poems), 10)
+
+    def test_public_copy_leaves_only_reader_facing_demo_labels(self):
+        html = (SITE / 'index.html').read_text()
+        for phrase in ('заменим на материалы автора', 'Контакт добавим', 'Учебный пример', 'не перевод клиента', 'Здесь появится', 'Здесь можно будет разместить'):
+            self.assertNotIn(phrase, html)
+        self.assertIn('Демонстрационная версия', html)
+
     def test_tamayo_is_the_default_with_original_art(self):
         tags = self.page()
         self.assertEqual(next(attrs.get('data-theme') for tag, attrs in tags if tag == 'html'), 'tamayo')

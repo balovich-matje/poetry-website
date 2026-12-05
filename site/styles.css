@@ -44,6 +44,9 @@ summary::after { content:'+'; position:absolute; inset:.95rem .1rem auto auto; f
 details[open] > summary::after { content:'−'; }
 .label,.entry-title { display:block; }
 .entry-title,.tracks h3 { font:clamp(1.45rem,3vw,2.05rem)/1.18 var(--serif); }
+.poem-list summary { display:grid; grid-template-columns:1.75rem minmax(0,1fr); align-content:center; align-items:baseline; gap:.3rem; padding-block:.7rem; }
+.poem-list .entry-title { font-size:clamp(1.3rem,2.45vw,1.8rem); }
+.poem-list .label { font-variant-numeric:tabular-nums; }
 .reading { padding:0 0 1.2rem; }
 .verse { font:clamp(1.03rem,2vw,1.34rem)/1.62 var(--serif); margin:.4rem 0 .55rem; overflow-wrap:break-word; }
 .text-link { display:inline-flex; align-items:center; min-height:44px; font-size:.9rem; color:var(--accent); }
