@@ -47,13 +47,14 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 416)
         error.exception.close()
 
-    def test_classic_snapshot_and_gallery_assets_are_served(self):
-        with self.get('/classic/') as response:
-            html = response.read().decode()
-            self.assertIn('data-theme="tamayo"', html)
-            self.assertNotIn('gallery.css', html)
-        with self.get('/classic/styles.css') as response:
-            self.assertEqual(response.status, 200)
+    def test_retired_classic_routes_are_not_served(self):
+        for path in ('/classic', '/classic/', '/classic/index.html', '/classic/styles.css', '/classic/demo.js', '/classc/'):
+            with self.assertRaises(HTTPError) as error:
+                self.get(path)
+            self.assertEqual(error.exception.code, 404, path)
+            error.exception.close()
+
+    def test_gallery_assets_are_served(self):
         for path, mime in (('/gallery.css', 'text/css'), ('/assets/ink-mark.svg', 'image/svg+xml')):
             with self.get(path) as response:
                 self.assertEqual(response.headers.get_content_type(), mime)

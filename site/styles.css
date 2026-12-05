@@ -76,7 +76,8 @@ select { color:var(--ink); background:var(--panel); border:1px solid var(--muted
 [data-theme="night"] .cover { grid-template-columns:1fr; gap:2.2rem; align-items:end; min-height:clamp(32rem,60vw,51rem); position:relative; isolation:isolate; padding:clamp(1.5rem,5vw,4.25rem); margin:1.6rem 0 3rem; background:#1b2736; }
 [data-theme="night"] .cover-copy { grid-area:1/1; z-index:1; }
 [data-theme="night"] .cover .deck { color:#eee0d5; }
-[data-theme="night"] .plate { grid-area:1/1; position:absolute; inset:0; }
+/* Fill the cover, not the inset grid cell used by the text. */
+[data-theme="night"] .plate { position:absolute; inset:0; }
 [data-theme="night"] .plate img { height:100%; object-fit:cover; object-position:65% 48%; opacity:.53; filter:hue-rotate(164deg) saturate(.62) brightness(.77); }
 [data-theme="night"] .plate figcaption { position:absolute; top:.75rem; right:1rem; color:#efe7dc; gap:.55rem; border:0; }
 [data-theme="night"] .chapter { grid-template-columns:minmax(0,.27fr) minmax(0,.73fr); }

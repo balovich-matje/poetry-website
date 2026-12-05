@@ -56,12 +56,12 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r'data-theme="(\w+)"', css)), themes)
         self.assertTrue(any(tag == 'label' and attrs.get('for') == 'theme' for tag, attrs in tags))
 
-    def test_gallery_layers_keep_reading_and_classic_discoverable(self):
+    def test_gallery_keeps_reading_and_removes_classic(self):
         tags = self.page()
         self.assertTrue(any(tag == 'a' and attrs.get('class') == 'solid' and attrs.get('href') == '#poems' for tag, attrs in tags))
-        self.assertTrue(any(tag == 'a' and attrs.get('href') == 'classic/' for tag, attrs in tags))
+        self.assertFalse(any(tag == 'a' and attrs.get('href', '').startswith('classic') for tag, attrs in tags))
         self.assertTrue(any(tag == 'link' and attrs.get('href') == 'gallery.css' for tag, attrs in tags))
-        self.assertTrue((SITE / 'classic' / 'index.html').is_file())
+        self.assertFalse((SITE / 'classic' / 'index.html').exists())
 
     def test_tamayo_is_the_default_with_original_art(self):
         tags = self.page()

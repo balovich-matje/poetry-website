@@ -5,7 +5,6 @@
   font-display: swap;
 }
 
-.classic-link { display:inline-flex; align-items:center; min-height:44px; font-size:.875rem; }
 :root[data-theme="tamayo"] {
   --paper:#f0e2d5; --ink:#2e2429; --muted:#604d4b; --accent:#8b302e; --rule:#ae8f85;
   --indigo:#28253d; --clay:#ad4b3b; --cream:#fff0d9; --peach:#f2b88e;
