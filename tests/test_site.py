@@ -1,0 +1,60 @@
+import re
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+SITE = Path(__file__).resolve().parents[1] / 'site'
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+class SiteTests(unittest.TestCase):
+    def page(self):
+        entry = SITE / 'index.html'
+        self.assertTrue(entry.is_file(), 'Public poetry page has not been built')
+        page = Page()
+        page.feed(entry.read_text())
+        return page.tags
+
+    def test_reading_navigation_and_local_assets(self):
+        tags = self.page()
+        ids = [attrs['id'] for _, attrs in tags if 'id' in attrs]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue({'poems', 'translations', 'audio', 'about'} <= set(ids))
+        self.assertGreaterEqual(sum(tag == 'details' for tag, _ in tags), 3)
+        for _, attrs in tags:
+            for k in ('href', 'src'):
+                value = attrs.get(k, '')
+                if value.startswith('#'):
+                    self.assertIn(value[1:], ids)
+                elif value and ':' not in value:
+                    self.assertTrue((SITE / value).is_file(), value)
+
+    def test_bilingual_reading_and_demo_recordings(self):
+        tags = self.page()
+        self.assertTrue(any(attrs.get('lang') == 'es' for _, attrs in tags))
+        audio = [attrs for tag, attrs in tags if tag == 'audio']
+        self.assertGreaterEqual(len(audio), 2)
+        for attrs in audio:
+            self.assertIn('controls', attrs)
+            self.assertNotIn('autoplay', attrs)
+            self.assertGreater((SITE / attrs['src']).stat().st_size, 4096)
+
+    def test_style_choices_have_css_rules(self):
+        tags = self.page()
+        themes = {attrs['value'] for tag, attrs in tags if tag == 'option'}
+        css = (SITE / 'styles.css').read_text()
+        self.assertEqual(themes, {'book', 'archive', 'night'})
+        self.assertEqual(set(re.findall(r'data-theme="(\w+)"', css)), themes)
+        self.assertTrue(any(tag == 'label' and attrs.get('for') == 'theme' for tag, attrs in tags))
+
+
+if __name__ == '__main__':
+    unittest.main()
