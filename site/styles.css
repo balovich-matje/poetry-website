@@ -81,7 +81,30 @@ select { color:var(--ink); background:var(--panel); border:1px solid var(--muted
 [data-theme="night"] .plate figcaption { position:absolute; top:.75rem; right:1rem; color:#efe7dc; gap:.55rem; border:0; }
 [data-theme="night"] .chapter { grid-template-columns:minmax(0,.27fr) minmax(0,.73fr); }
 [data-theme="night"] .verse { font-style:italic; }
+.plate--pigments { display:none; }
+:root[data-theme="tamayo"] { --paper:#f0e2d5; --ink:#2e2429; --muted:#63514e; --rule:#ae8f85; --accent:#8b302e; --panel:#e5c7b7; --on-accent:#fff6e9; }
+[data-theme="tamayo"] .plate--shore { display:none; }
+[data-theme="tamayo"] .plate--pigments { display:block; }
+[data-theme="tamayo"] .cover {
+  grid-template-columns:minmax(0, .79fr) minmax(0, 1.21fr);
+  grid-template-areas:'copy art'; align-items:center;
+  gap:clamp(1.75rem,4.5vw,4.25rem); padding:clamp(2rem,4vw,4rem) 0 clamp(2.5rem,5vw,4.75rem);
+}
+[data-theme="tamayo"] .cover-copy { grid-area:copy; min-width:0; }
+[data-theme="tamayo"] .plate { grid-area:art; }
+[data-theme="tamayo"] .plate img { background:#853834; }
+[data-theme="tamayo"] .plate figcaption { color:var(--ink); }
+[data-theme="tamayo"] h1 { font-size:clamp(4rem,8vw,8.35rem); line-height:.9; letter-spacing:-.07em; }
+[data-theme="tamayo"] .collection { border-top:4px solid var(--accent); }
+[data-theme="tamayo"] .chapter:first-child { border-top:0; }
+[data-theme="tamayo"] .folio { display:inline-block; background:var(--panel); padding:.15rem .5rem; }
 @media (max-width:760px) {
+  [data-theme="tamayo"] .cover { grid-template-columns:minmax(0,1fr); grid-template-areas:'copy' 'art'; gap:1.55rem; padding-top:2rem; }
+  [data-theme="tamayo"] h1 { font-size:clamp(3.5rem,13.4vw,6.45rem); }
+  [data-theme="tamayo"] .eyebrow { margin-bottom:.78rem; }
+  [data-theme="tamayo"] .deck { margin:.85rem 0 .65rem; }
+  [data-theme="tamayo"] .plate figcaption { font-size:.62rem; }
+
   .shell { width:calc(100% - 2rem); }
   .mast { flex-wrap:wrap; align-content:start; justify-content:space-between; gap:0 .45rem; padding:.32rem 0; }
   .mast nav { order:3; width:100%; gap:.25rem clamp(.68rem,4vw,2.4rem); }

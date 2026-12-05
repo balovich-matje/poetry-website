@@ -51,9 +51,17 @@ class SiteTests(unittest.TestCase):
         tags = self.page()
         themes = {attrs['value'] for tag, attrs in tags if tag == 'option'}
         css = (SITE / 'styles.css').read_text()
-        self.assertEqual(themes, {'book', 'archive', 'night'})
+        self.assertEqual(themes, {'tamayo', 'book', 'archive', 'night'})
         self.assertEqual(set(re.findall(r'data-theme="(\w+)"', css)), themes)
         self.assertTrue(any(tag == 'label' and attrs.get('for') == 'theme' for tag, attrs in tags))
+
+    def test_tamayo_is_the_default_with_original_art(self):
+        tags = self.page()
+        self.assertEqual(next(attrs.get('data-theme') for tag, attrs in tags if tag == 'html'), 'tamayo')
+        self.assertEqual([attrs.get('value') for tag, attrs in tags if tag == 'option' and 'selected' in attrs], ['tamayo'])
+        art = next((attrs for tag, attrs in tags if tag == 'img' and attrs.get('src') == 'assets/pigments.svg'), None)
+        self.assertIsNotNone(art, 'Default theme needs its own illustration')
+        self.assertTrue(art and art.get('alt'))
 
 
 if __name__ == '__main__':

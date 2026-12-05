@@ -15,6 +15,7 @@ const names = [
   ['/styles.css', 'text/css; charset=utf-8'],
   ['/demo.js', 'text/javascript; charset=utf-8'],
   ['/assets/shore.svg', 'image/svg+xml'],
+  ['/assets/pigments.svg', 'image/svg+xml'],
   ['/assets/bereg.mp3', 'audio/mpeg'],
   ['/assets/lastochki.mp3', 'audio/mpeg'],
 ];
