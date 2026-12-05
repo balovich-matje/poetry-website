@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="690" viewBox="0 0 960 690">
+  <defs>
+    <filter id="brush" x="-8%" y="-12%" width="116%" height="124%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".016 .039" numOctaves="3" seed="27" result="brushNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="brushNoise" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="pigment" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".23 .35" numOctaves="4" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncR type="linear" slope="1.7" intercept="-.35"/><feFuncG type="linear" slope="1.65" intercept="-.33"/><feFuncB type="linear" slope="1.57" intercept="-.29"/></feComponentTransfer>
+    </filter>
+    <filter id="wash" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".007 .011" numOctaves="4" seed="17"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="marks" width="57" height="43" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M5 11l9-4m20 25l14-5M20 20l5-3" fill="none" stroke="#e9b27b" stroke-opacity=".36" stroke-width="1.3"/></pattern>
+  </defs>
+  <!-- Original study for the demo: a coastal scene, not a tracing of a reference. -->
+  <path fill="#3b2935" d="M0 0h960v690H0z"/>
+  <g filter="url(#brush)">
+    <path fill="#af443b" d="M-24-20H610l30 123-63 156-94 141L285 495-20 440z"/>
+    <path fill="#cf5d45" d="M-22 52L254 5l222 49 75 82-105 145L-27 352z"/>
+    <path fill="#834134" d="M-8 255l93-92 202 33 137 117-104 94L-14 473z"/>
+    <path fill="#393966" d="M678-17h301v617L786 566 628 417 536 293 605 138z"/>
+    <path fill="#4c4a81" d="M765-14l188 45 14 443-159-65-143-146 13-118z"/>
+    <path fill="#be804b" d="M650 54a74 74 0 1 1 0 148 74 74 0 1 1 0-148z"/>
+    <path fill="#d59752" opacity=".8" d="M638 59a66 66 0 0 1 60 104l-71 21-45-36 13-60z"/>
+    <path fill="#2c5355" d="M-19 572l187-145 134-19 120-1 178-61 116 118 262 35v211H-19z"/>
+    <path fill="#4a7972" d="M-15 558l215-97 110-26 146 16 153-59 83 83-95 54-176 2-95 36-173 58-167 4z"/>
+    <path fill="#b36b49" d="M225 703l224-123 162-37 117-63 241-10v91l-144 27-118 81-85 29z"/>
+    <path fill="#402c3d" d="M530 704l146-45 120-72 188-27v149z"/>
+    <path fill="url(#marks)" d="M-8 551l211-95 115-27 130 17 161-55 88 90-91 51-171 8-127 46-160 39-154 5zM704 655l102-66 159-31v128H680z"/>
+    <path fill="#e2ac71" d="M-14 532l182-85 117-34 143 7 172-61 29 9-172 65-147-3-137 35L-17 552z"/>
+  </g>
+  <g stroke="#321e26" stroke-width="3" stroke-linejoin="round">
+    <path fill="#e8b985" d="M453 300c-56-20-113-47-164-110 48 9 107 34 162 76 25-42 63-75 137-101-45 33-74 67-99 120l43 5-28 15-61 9-39 49 12-37-49 14 43-32z"/>
+    <path fill="#392935" d="M289 190c58 19 117 45 162 76l-36 7c-58-18-100-44-126-83zm162 76c31-43 76-76 137-101-36 26-75 58-99 120z"/>
+    <path fill="#db7e5d" d="M719 349c-46-4-89-17-124-56 49 9 92 19 124 39 15-36 32-52 82-79-29 34-48 59-57 89l32 8-22 10-39 1-27 24 7-20-31 6 26-18z"/>
+    <path fill="#382c3b" d="M595 293c50 15 91 23 124 39l-15 12c-41-8-73-20-109-51zm124 39c17-41 42-58 82-79-23 23-45 48-57 89z"/>
+  </g>
+  <g fill="none" stroke="#ecd2ac" stroke-opacity=".55" stroke-width="1.6">
+    <path d="M304 205q76 42 110 61m47-9q48-58 105-83m62 130 69 25m27-4 49-57M145 464l77-32 58-15m100 7 49 1 103-37m126 181 98-51m-670 80 114-40m307 30 55-16"/>
+    <path d="M629 70l-27 36-9 37 15 27m132 40 112-48 81 30m-186 34 88 64" stroke-opacity=".24"/>
+  </g>
+  <path d="M0 0h960v690H0z" filter="url(#wash)" opacity=".55" style="mix-blend-mode:soft-light"/>
+  <path d="M0 0h960v690H0z" filter="url(#pigment)" opacity=".63" style="mix-blend-mode:soft-light"/>
+  <path fill="none" stroke="#422833" stroke-width="2" stroke-opacity=".56" d="M8 8h944v674H8z"/>
+</svg>
