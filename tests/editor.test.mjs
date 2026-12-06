@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePoems, moveItem, saveEntry, deleteEntry, validateAudio, DEMO_DATA } from '../admin/editor.js';
+import { readFile } from 'node:fs/promises';
+import { parsePoems, moveItem, saveEntry, deleteEntry, validateAudio } from '../admin/editor.js';
 
 test('TXT import preserves blank-line stanza boundaries', () => {
   assert.deepEqual(parsePoems('Берег\nстрока 2\n\n\nновая строфа'), ['Берег\nстрока 2', 'новая строфа']);
@@ -19,9 +20,18 @@ test('audio accepts supported formats and rejects others', () => {
   assert.equal(validateAudio({name:'bad.exe',type:'application/octet-stream',size:10}), false);
   assert.equal(validateAudio({name:'large.mp3',type:'audio/mpeg',size:3*1024*1024+1}), false);
 });
-test('demo seed contains editable poem, translation, audio and notes collections', () => {
-  assert.ok(DEMO_DATA.poems.length);
-  assert.ok(DEMO_DATA.translations.length);
-  assert.ok(DEMO_DATA.audio.length);
-  assert.equal(typeof DEMO_DATA.notes, 'string');
+test('editor uses the persistent API, history controls, and live-site backlink', async () => {
+  const js = await readFile(new URL('../admin/editor.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../admin/editor.html', import.meta.url), 'utf8');
+  assert.match(js, /\/api\/editor\/state/);
+  assert.match(js, /\/api\/editor\/save/);
+  assert.match(js, /\/api\/editor\/undo/);
+  assert.match(js, /\/api\/editor\/redo/);
+  assert.match(js, /\/api\/editor\/upload/);
+  assert.match(js, /credentials:\s*['"]same-origin['"]/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|DEMO_DATA/);
+  assert.match(js, /lastAction/);
+  assert.match(js, /lastHistory/);
+  assert.match(html, /href="\/"/);
+  assert.match(html, /видны на сайте|публикац/i);
 });
