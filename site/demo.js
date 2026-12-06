@@ -1,9 +1,9 @@
 'use strict';
 
-// Demo-only palette controls; the reading page remains usable without JavaScript.
+// The reading page remains usable without JavaScript.
 const root = document.documentElement;
-const toggle = document.querySelector('#theme-toggle');
-const auto = document.querySelector('#theme-auto');
+const modes = ['day', 'night', 'auto'];
+const buttons = modes.map(mode => document.querySelector(`#theme-${mode}`));
 const key = 'poetry-demo-theme';
 let manualTheme = null;
 
@@ -17,24 +17,21 @@ function automaticTheme() {
   return hour >= 7 && hour < 19 ? 'day' : 'night';
 }
 
-function applyTheme(theme) {
-  root.dataset.theme = theme;
-  toggle.textContent = theme === 'day' ? 'Ночь' : 'День';
-  toggle.setAttribute('aria-label', theme === 'day' ? 'Включить ночную палитру' : 'Включить дневную палитру');
-}
-
 function refreshTheme() {
-  applyTheme(manualTheme || automaticTheme());
+  root.dataset.theme = manualTheme || automaticTheme();
+  buttons.forEach((button, index) => {
+    button.setAttribute('aria-pressed', String(modes[index] === (manualTheme || 'auto')));
+  });
 }
 
 refreshTheme();
-toggle.addEventListener('click', () => {
-  manualTheme = root.dataset.theme === 'day' ? 'night' : 'day';
-  try { localStorage.setItem(key, manualTheme); } catch { /* Session-only choice. */ }
+const controls = document.querySelector('.theme-controls');
+if (controls) controls.hidden = false;
+buttons.forEach((button, index) => button.addEventListener('click', () => {
+  manualTheme = modes[index] === 'auto' ? null : modes[index];
+  try {
+    if (manualTheme) localStorage.setItem(key, manualTheme);
+    else localStorage.removeItem(key);
+  } catch { /* Session-only choice when storage is unavailable. */ }
   refreshTheme();
-});
-auto.addEventListener('click', () => {
-  manualTheme = null;
-  try { localStorage.removeItem(key); } catch { /* Automatic choice remains active for this page. */ }
-  refreshTheme();
-});
+}));

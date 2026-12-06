@@ -51,14 +51,14 @@ class SiteTests(unittest.TestCase):
     def test_public_page_offers_accessible_day_night_and_auto_controls(self):
         tags = self.page()
         buttons = [attrs for tag, attrs in tags if tag == 'button']
-        self.assertEqual({attrs.get('id') for attrs in buttons}, {'theme-toggle', 'theme-auto'})
+        self.assertEqual({attrs.get('id') for attrs in buttons}, {'theme-day', 'theme-night', 'theme-auto'})
+        self.assertEqual(sum(tag == 'svg' and attrs.get('class') == 'theme-icon' for tag, attrs in tags), 3)
         self.assertTrue(all(attrs.get('type') == 'button' for attrs in buttons))
         self.assertTrue(all(attrs.get('aria-label') for attrs in buttons))
         self.assertFalse(any(tag == 'select' or tag == 'option' for tag, _ in tags))
         script = (SITE / 'demo.js').read_text()
         self.assertIn('getHours()', script)
         self.assertIn('localStorage', script)
-        self.assertIn('theme-auto', script)
 
     def test_day_and_night_are_palettes_of_the_same_pigments_layout(self):
         tags = self.page()
@@ -69,6 +69,9 @@ class SiteTests(unittest.TestCase):
         css = (SITE / 'styles.css').read_text()
         self.assertEqual(set(re.findall(r'data-theme="(day|night)"', css)), {'day', 'night'})
         self.assertNotRegex(css, r'data-theme="(?:tamayo|book|archive)"')
+        gallery = (SITE / 'gallery.css').read_text()
+        self.assertNotIn('[data-theme="tamayo"]', gallery)
+        self.assertRegex(gallery, r'\.solid::before[^}]*ink-mark\.svg')
 
     def test_gallery_keeps_reading_and_removes_classic(self):
         tags = self.page()
@@ -93,7 +96,8 @@ class SiteTests(unittest.TestCase):
         html = (SITE / 'index.html').read_text()
         for phrase in ('заменим на материалы автора', 'Контакт добавим', 'Учебный пример', 'не перевод клиента', 'Здесь появится', 'Здесь можно будет разместить'):
             self.assertNotIn(phrase, html)
-        self.assertIn('Демонстрационная версия', html)
+        self.assertNotIn('Демонстрационная версия', html)
+        self.assertIn('Демо · вымышленное имя и материалы', html)
 
     def test_auto_is_the_default_with_original_art(self):
         tags = self.page()
