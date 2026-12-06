@@ -1,22 +1,40 @@
 'use strict';
 
-// Demo-only. The page and all recordings still work without this script.
-const picker = document.querySelector('#theme');
-// Start the new demo round at its new default, then remember subsequent choices.
-const key = 'poetry-demo-theme-v3';
-const choices = new Set([...picker.options].map(option => option.value));
+// Demo-only palette controls; the reading page remains usable without JavaScript.
+const root = document.documentElement;
+const toggle = document.querySelector('#theme-toggle');
+const auto = document.querySelector('#theme-auto');
+const key = 'poetry-demo-theme';
+let manualTheme = null;
+
 try {
   const saved = localStorage.getItem(key);
-  if (choices.has(saved)) picker.value = saved;
-} catch { /* The design picker still works without storage. */ }
+  if (saved === 'day' || saved === 'night') manualTheme = saved;
+} catch { /* Automatic time-based palette still works without storage. */ }
 
-function applyTheme() {
-  if (choices.has(picker.value)) document.documentElement.dataset.theme = picker.value;
+function automaticTheme() {
+  const hour = new Date().getHours();
+  return hour >= 7 && hour < 19 ? 'day' : 'night';
 }
 
-applyTheme();
-document.querySelector('#demo-options').hidden = false;
-picker.addEventListener('change', () => {
-  applyTheme();
-  try { localStorage.setItem(key, picker.value); } catch { /* Session-only choice. */ }
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  toggle.textContent = theme === 'day' ? 'Ночь' : 'День';
+  toggle.setAttribute('aria-label', theme === 'day' ? 'Включить ночную палитру' : 'Включить дневную палитру');
+}
+
+function refreshTheme() {
+  applyTheme(manualTheme || automaticTheme());
+}
+
+refreshTheme();
+toggle.addEventListener('click', () => {
+  manualTheme = root.dataset.theme === 'day' ? 'night' : 'day';
+  try { localStorage.setItem(key, manualTheme); } catch { /* Session-only choice. */ }
+  refreshTheme();
+});
+auto.addEventListener('click', () => {
+  manualTheme = null;
+  try { localStorage.removeItem(key); } catch { /* Automatic choice remains active for this page. */ }
+  refreshTheme();
 });

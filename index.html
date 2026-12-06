@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-theme="tamayo">
+<html lang="ru" data-theme="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,10 @@
     <nav aria-label="Разделы">
       <a href="#poems">Стихи</a><a href="#translations">Переводы</a><a href="#audio">Аудио</a><a href="#about">Об авторе</a>
     </nav>
+    <div class="theme-controls" aria-label="Цветовая тема">
+      <button id="theme-toggle" type="button" aria-label="Включить ночную палитру">Ночь</button>
+      <button id="theme-auto" type="button" aria-label="Вернуться к автоматической теме">Авто</button>
+    </div>
     <span class="edition">Демонстрационная версия</span>
   </header>
   <main class="shell" id="content">
@@ -30,10 +34,6 @@
           <a href="#audio">Слушать <svg class="cover-icon" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4 4 11 11m0-7v7H8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
-      <figure class="plate plate--shore">
-        <img src="assets/shore.svg" alt="Графическая иллюстрация: берег, скалы и солнце над морем" width="720" height="540">
-        <figcaption><span>Тихий берег</span><span>Иллюстрация № 01</span></figcaption>
-      </figure>
       <figure class="plate plate--pigments">
         <img src="assets/pigments.svg" alt="Две условные фигуры ласточек над цветными пластами берега и моря" width="960" height="690" fetchpriority="high">
         <figcaption><span>Ласточки над берегом</span><span>Иллюстрация для демо</span></figcaption>
@@ -101,7 +101,7 @@
   </main>
   <footer class="foot shell">
     <div><a class="brand" href="#top">Илья Ветров <span aria-hidden="true">↑</span></a><p>Демо · вымышленное имя и материалы</p></div>
-    <div id="demo-options" class="demo-options" hidden><label for="theme">Стиль демо</label><select id="theme"><option value="tamayo" selected>Пигменты · Тамайо</option><option value="book">Тетрадь</option><option value="archive">Атлас</option><option value="night">Вечернее чтение</option></select></div>
+
   </footer>
 </body>
 </html>
