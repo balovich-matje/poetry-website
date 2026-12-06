@@ -48,13 +48,27 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn('autoplay', attrs)
             self.assertGreater((SITE / attrs['src']).stat().st_size, 4096)
 
-    def test_style_choices_have_css_rules(self):
+    def test_public_page_offers_accessible_day_night_and_auto_controls(self):
         tags = self.page()
-        themes = {attrs['value'] for tag, attrs in tags if tag == 'option'}
+        buttons = [attrs for tag, attrs in tags if tag == 'button']
+        self.assertEqual({attrs.get('id') for attrs in buttons}, {'theme-toggle', 'theme-auto'})
+        self.assertTrue(all(attrs.get('type') == 'button' for attrs in buttons))
+        self.assertTrue(all(attrs.get('aria-label') for attrs in buttons))
+        self.assertFalse(any(tag == 'select' or tag == 'option' for tag, _ in tags))
+        script = (SITE / 'demo.js').read_text()
+        self.assertIn('getHours()', script)
+        self.assertIn('localStorage', script)
+        self.assertIn('theme-auto', script)
+
+    def test_day_and_night_are_palettes_of_the_same_pigments_layout(self):
+        tags = self.page()
+        root_theme = next(attrs.get('data-theme') for tag, attrs in tags if tag == 'html')
+        self.assertEqual(root_theme, 'auto')
+        art = [attrs for tag, attrs in tags if tag == 'img' and attrs.get('src', '').startswith('assets/')]
+        self.assertEqual([attrs.get('src') for attrs in art], ['assets/pigments.svg'])
         css = (SITE / 'styles.css').read_text()
-        self.assertEqual(themes, {'tamayo', 'book', 'archive', 'night'})
-        self.assertEqual(set(re.findall(r'data-theme="(\w+)"', css)), themes)
-        self.assertTrue(any(tag == 'label' and attrs.get('for') == 'theme' for tag, attrs in tags))
+        self.assertEqual(set(re.findall(r'data-theme="(day|night)"', css)), {'day', 'night'})
+        self.assertNotRegex(css, r'data-theme="(?:tamayo|book|archive)"')
 
     def test_gallery_keeps_reading_and_removes_classic(self):
         tags = self.page()
@@ -81,12 +95,12 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn(phrase, html)
         self.assertIn('Демонстрационная версия', html)
 
-    def test_tamayo_is_the_default_with_original_art(self):
+    def test_auto_is_the_default_with_original_art(self):
         tags = self.page()
-        self.assertEqual(next(attrs.get('data-theme') for tag, attrs in tags if tag == 'html'), 'tamayo')
-        self.assertEqual([attrs.get('value') for tag, attrs in tags if tag == 'option' and 'selected' in attrs], ['tamayo'])
+        self.assertEqual(next(attrs.get('data-theme') for tag, attrs in tags if tag == 'html'), 'auto')
+        self.assertFalse(any(tag == 'option' and 'selected' in attrs for tag, attrs in tags))
         art = next((attrs for tag, attrs in tags if tag == 'img' and attrs.get('src') == 'assets/pigments.svg'), None)
-        self.assertIsNotNone(art, 'Default theme needs its own illustration')
+        self.assertIsNotNone(art, 'Automatic palettes need the shared illustration')
         self.assertTrue(art and art.get('alt'))
 
     def test_cover_links_use_svg_not_emoji_candidates(self):

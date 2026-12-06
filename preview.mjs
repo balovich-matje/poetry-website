@@ -2,7 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { isIPv4 } from 'node:net';
 
-const [host = '127.0.0.1', port = '8046'] = process.argv.slice(2);
+const [host = '127.0.0.1', port = '8046', mode] = process.argv.slice(2);
+const editor = mode === '--editor';
+if (mode !== undefined && !editor) throw new Error('Unrecognized preview mode.');
+if (editor && host !== '127.0.0.1') throw new Error('Editor demo requires 127.0.0.1.');
 const octets = host.split('.').map(Number);
 const isPrivate = isIPv4(host) && (octets[0] === 10 || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) || (octets[0] === 192 && octets[1] === 168));
 if ((!isPrivate && host !== '127.0.0.1') || !/^\d+$/.test(port) || Number(port) > 65535) {
@@ -27,6 +30,20 @@ const assets = new Map(await Promise.all(names.map(async ([path, mime]) =>
   [path, {mime, data: await readFile(new URL(`./site${path}`, import.meta.url))}]
 )));
 assets.set('/', assets.get('/index.html'));
+if (editor) {
+  for (const [file, mime] of [
+    ['editor.html', 'text/html; charset=utf-8'],
+    ['editor.css', 'text/css; charset=utf-8'],
+    ['editor.js', 'text/javascript; charset=utf-8'],
+  ]) {
+    const data = await readFile(new URL(`./admin/${file}`, import.meta.url));
+    assets.set(file === 'editor.html' ? '/editor/' : `/editor/${file}`, {mime, data});
+  }
+  assets.set('/demo-site', assets.get('/index.html'));
+  for (const path of ['/assets/bereg.mp3', '/assets/lastochki.mp3']) {
+    assets.set(`/demo-site${path}`, assets.get(path));
+  }
+}
 
 function byteRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header);
@@ -37,6 +54,10 @@ function byteRange(header, size) {
 }
 
 const server = createServer((req, res) => {
+  if (editor && req.headers.host !== `127.0.0.1:${server.address().port}`) {
+    res.writeHead(421).end();
+    return;
+  }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
