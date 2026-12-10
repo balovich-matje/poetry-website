@@ -41,7 +41,7 @@ if (typeof document !== 'undefined') {
   }
   function passwordForm() {
     const panel = app.querySelector('#panel');
-    panel.innerHTML = `<h2>Сменить пароль</h2><form id="change-password"><label>Текущий пароль<input name="current" type="password" autocomplete="current-password" required></label><label>Новый пароль (от 12 символов)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label><label>Повторите новый пароль<input name="repeat" type="password" autocomplete="new-password" required></label><div class="form-actions"><button>Сохранить</button><button type="button" class="quiet" id="password-cancel">Отмена</button></div><p role="alert" id="password-error"></p></form>`;
+    panel.innerHTML = `<h2>Сменить пароль</h2><form id="change-password"><label>Текущий пароль<input name="current" type="password" autocomplete="current-password" required></label><label>Новый пароль (от 4 символов)<input name="password" type="password" autocomplete="new-password" minlength="4" maxlength="256" required></label><label>Повторите новый пароль<input name="repeat" type="password" autocomplete="new-password" required></label><div class="form-actions"><button>Сохранить</button><button type="button" class="quiet" id="password-cancel">Отмена</button></div><p role="alert" id="password-error"></p></form>`;
     panel.querySelector('#password-cancel').onclick = render;
     panel.querySelector('#change-password').onsubmit = async e => {
       e.preventDefault();

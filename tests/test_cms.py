@@ -168,6 +168,14 @@ class CMSIntegrationTests(unittest.TestCase):
         self.assertEqual(self.request('/api/editor/login', {'user': 'admin', 'password': 'admin'})[0], 401)
         self.assertEqual(self.request('/api/editor/login', {'user': 'admin', 'password': 'new only editor phrase'})[0], 200)
 
+    def test_password_minimum_is_four_characters(self):
+        self.login()
+        route = '/api/editor/password'
+        current = 'correct horse battery staple'
+        self.assertEqual(self.request(route, {'current': current, 'password': 'abc'})[0], 400)
+        self.assertEqual(self.request(route, {'current': current, 'password': 'abcd'})[0], 200)
+        self.assertEqual(self.request('/api/editor/login', {'user': 'admin', 'password': 'abcd'})[0], 200)
+
     def test_uploaded_mp3_retains_range_support(self):
         import base64
         self.login()

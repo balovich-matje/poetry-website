@@ -35,7 +35,7 @@ def digest(password, salt=None):
 
 
 def strong(value):
-    return isinstance(value, str) and 12 <= len(value) <= 256
+    return isinstance(value, str) and 4 <= len(value) <= 256
 
 
 def password_matches(value, saved):
@@ -124,7 +124,7 @@ class App:
             if not self.get(c, 'password'):
                 initial = Path(password_file).read_text().strip()
                 if not strong(initial):
-                    raise ValueError('Initial editor password must be 12–256 characters')
+                    raise ValueError('Initial editor password must be 4–256 characters')
                 self.set(c, 'password', digest(initial))
 
     @contextmanager
@@ -359,7 +359,7 @@ def serve(app, port):
                 if mode == 'password':
                     old, new = d.get('current'), d.get('password')
                     if not strong(old) or not strong(new):
-                        raise ValueError('Пароль должен содержать от 12 до 256 символов')
+                        raise ValueError('Пароль должен содержать от 4 до 256 символов')
                     with app.lock, app.conn() as c:
                         if not self.authorized():
                             return self.send(401, {'error': 'Требуется вход'})
